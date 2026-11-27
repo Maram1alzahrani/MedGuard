@@ -31,7 +31,7 @@ MedGuard AI helps clinicians screen digital mammograms for breast cancer. A doct
 - **A heatmap** (Grad-CAM++) — which image regions drove the prediction
 - **A segmentation mask** — the pixel-level outline of the suspected lesion
 
-The doctor then sends the case to a radiologist, who reviews it and writes a structured clinical report that can be exported as a PDF. Every step is permission-checked by role and recorded in an audit log, so the final decision always stays with a physician.
+The doctor then sends the case to a radiologist, who reviews it and writes a structured clinical report that can be exported as a PDF. The workflow uses role-based controls and records selected events in an audit log. The physician makes the final decision.
 
 ### Key Highlights
 
@@ -40,11 +40,11 @@ The doctor then sends the case to a radiologist, who reviews it and writes a str
 | **Multitask deep learning** | One model bundle: EfficientNetV2-S classifier + U-Net segmenter |
 | **Explainable AI** | Grad-CAM++ heatmap and lesion mask for every analyzed scan |
 | **Three services** | React frontend · FastAPI backend · Dockerized inference service |
-| **Layered security** | Role checks in the frontend, the backend, and the database (Supabase RLS) |
+| **Role-based access** | Role-aware UI and server-side checks on protected FastAPI routes |
 | **Clinical reporting** | 7-section report with BI-RADS, breast density, and physician sign-off |
 | **Real-time workflow** | Live notifications between doctors and radiologists |
-| **Privacy by design** | Patients are stored under an alias — no real names |
-| **Accessible UI** | WCAG 2.1 color contrast; status is never shown by color alone |
+| **Patient aliases** | The case form asks for a patient alias |
+| **Status labels** | Status indicators include text labels |
 
 ---
 
@@ -110,7 +110,7 @@ MedGuard AI addresses these gaps by:
 - **Showing its reasoning** through lesion segmentation and a Grad-CAM++ heatmap
 - **Fitting into the clinical workflow**, from upload to radiologist sign-off
 - **Keeping humans in charge** — the AI informs, the physician decides
-- **Recording every action** in an append-only audit trail
+- **Recording selected workflow events** in an audit log
 
 ---
 
@@ -124,7 +124,7 @@ MedGuard AI is split into three services that talk to each other over HTTP:
 | **Application Backend** | FastAPI + Supabase | `8000` | Business logic, authentication, orchestration |
 | **Inference Service** | FastAPI + PyTorch (Docker) | `8001` | Runs the AI model; stateless, no database access |
 
-**Supabase** (hosted PostgreSQL) provides the database, user authentication (JWT), file storage for mammograms and AI outputs, real-time notifications, and Row-Level Security (RLS).
+**Supabase** (hosted PostgreSQL) provides the database, user authentication (JWT), storage for mammograms and AI outputs, and real-time notifications. Browser access to Supabase depends on the deployed grants and Row-Level Security (RLS) policies.
 
 ### Request Flow
 
@@ -133,7 +133,7 @@ Browser
   │
   ▼
 Frontend — React SPA (port 5173)
-  │  • Supabase JS SDK → direct database reads/writes, limited by RLS
+  │  • Supabase JS SDK → direct database reads/writes under deployed policies
   │  • Axios           → calls to the Application Backend
   ▼
 Application Backend — FastAPI (port 8000)
@@ -195,12 +195,12 @@ MedGuard_multitask_bundle_v1.pth
 |---|---|
 | `users` | User profiles: role, specialty, active status |
 | `roles` | The three roles: `admin`, `doctor`, `radiologist` |
-| `cases` | Screening cases, their status, and soft-delete fields |
+| `cases` | Screening cases, patient aliases, and workflow status |
 | `scans` | Uploaded mammograms with view type and laterality |
 | `ai_results` | Model output: prediction, confidence, heatmap URL, mask URL |
 | `case_assignments` | Doctor → radiologist assignments, their status, and replies |
 | `reports` | Clinical reports: findings, density, BI-RADS, finalization |
-| `audit_logs` | Append-only log of every system action |
+| `audit_logs` | Entries for selected workflow events |
 
 ---
 
@@ -281,7 +281,6 @@ Running AI analysis moves a case forward to `ai_complete` but never moves a case
 | Patient alias | Used instead of the patient's real name |
 | Priority | 0 Routine · 1 Low · 2 High · 3 Urgent |
 | Visibility | Admins see all cases; doctors and radiologists see only their assigned cases |
-| Soft delete | Admin only; records who deleted the case, when, and why, and hides it from dashboards |
 
 ### Scan Upload
 
@@ -291,7 +290,7 @@ Running AI analysis moves a case forward to `ai_complete` but never moves a case
 | Size limit | 20 MB per file |
 | Storage | Converted to PNG at `mammograms/{schema}/{case_id}/{uuid}.png` |
 | Metadata | View type (RCC, RMLO, LCC, LMLO, …) and laterality |
-| Audit | Every upload is logged |
+| Audit | The upload flow attempts to record a `SCAN_UPLOADED` event |
 
 ### AI Analysis
 
@@ -329,7 +328,7 @@ Each report has seven sections, in this order:
 
 - **Finalization** locks the report against casual edits.
 - **PDF export** (jsPDF) includes a header, all seven sections, the physician's name, timestamps, and a clinical disclaimer. File name: `MedGuard-Report-{case_code}.pdf`.
-- Creating, editing, finalizing, and exporting a report are all audit-logged.
+- The report flow attempts to log changes and PDF exports.
 
 ### Dashboard (role-aware)
 
@@ -383,20 +382,21 @@ Step 5 — Return
 
 Because each request runs the segmenter twice (coarse + fine), it takes roughly twice the compute of a single pass. Latency is returned as `processing_ms`; the system has not been load-tested.
 
-### Results (test set, 680 samples)
+### Results
 
-**Classification**
+**Classification (680 test samples)**
 
-| Metric | Value |
-|---|---|
-| AUC | 0.7139 |
-| Balanced accuracy | 0.6450 |
-| Malignant recall (sensitivity) | **0.9754** |
-| Decision threshold | 0.20 |
-| False negatives | 7 |
-| False positives | 318 |
+The notebook evaluated classification on CBIS-DDSM lesion crops located using ground-truth ROI masks. The results measure classification with a known lesion location. Performance on full mammograms using automatically localized lesions was outside this evaluation.
 
-> The decision threshold was lowered to 0.20 on purpose. In cancer screening a missed cancer is far more costly than a false alarm, so the model is tuned to catch almost every malignant case (97.5% recall), at the cost of more false positives that a physician then rules out.
+| Metric | Test value at threshold 0.20 |
+|---|---:|
+| Balanced accuracy | 0.5852 |
+| Malignant recall (sensitivity) | 0.9754 |
+| Specificity | 0.1949 |
+| False negatives | 7 of 285 malignant samples |
+| False positives | 318 of 395 benign samples |
+
+ROC-AUC was **0.7139** across thresholds. The 0.20 operating point was selected on the validation split and then applied to the test split.
 
 **Segmentation**
 
@@ -405,7 +405,7 @@ Because each request runs the segmenter twice (coarse + fine), it takes roughly 
 | Dice score | 0.8786 |
 | IoU | 0.7997 |
 
-**Explainability (Grad-CAM++ overlap with the true lesion)**
+**Explainability (Grad-CAM++ overlap with the ground-truth lesion mask on malignant test crops)**
 
 | Metric | Value |
 |---|---|
@@ -494,7 +494,7 @@ cd ..
 ### Step 3 — Set up Supabase
 
 1. Create a new Supabase project.
-2. Run the SQL migrations: the `dev` schema, enums, RLS policies, and the `create_user_by_admin` RPC.
+2. Set up the required `dev` schema, enums, RLS policies, and `create_user_by_admin` RPC in Supabase. The repository does not include the SQL definitions.
 3. Enable Realtime for assignments:
    ```sql
    ALTER PUBLICATION supabase_realtime ADD TABLE dev.case_assignments;
@@ -759,15 +759,14 @@ MedGuard-AI/
 
 ## 14. Security & Privacy
 
-| Principle | How it is implemented |
+| Control | Implementation |
 |---|---|
-| **Least privilege** | Role checks in the frontend, the backend, and the database |
-| **Defense in depth** | Three independent authorization layers — bypassing one is not enough |
-| **Privacy by design** | Patients are stored under an alias; no real names |
-| **Auditability** | Every action is written to an append-only audit log |
-| **Secrets management** | Keys live in `.env` files, which are never committed |
-| **CORS** | Localhost only in development; explicit origins in production |
-| **Accessibility** | WCAG 2.1 color contrast; icons and labels alongside color |
+| Authentication and roles | Protected FastAPI routes validate Supabase bearer tokens, check whether the account is active, and apply role checks where configured. The frontend uses role-aware navigation and route guards. |
+| Database access | The browser connects directly to Supabase for some reads and writes. Access depends on the grants and RLS policies configured in the deployment. The FastAPI service-role client bypasses RLS. |
+| Patient identifiers | The case form collects a `patient_alias`. |
+| Audit logging | Selected operations attempt to write events to `audit_logs`, including case creation, scan uploads, and report changes. Frontend audit insert errors are logged to the console. |
+| Secrets configuration | The backend loads Supabase credentials from environment variables. `.env` is ignored by Git. |
+| CORS | FastAPI uses the origins set in `CORS_ORIGINS`. The default allows localhost and `127.0.0.1`. |
 
 ---
 
@@ -782,7 +781,11 @@ MedGuard-AI/
 | Fallback crop | `center_crop_fallback` has not been clinically validated |
 | No analysis history | Re-running analysis replaces the previous result |
 | CPU-only Docker image | No GPU Dockerfile yet |
-| Moderate specificity | The low threshold yields many false positives (318 of 680 test samples) |
+| Ground-truth lesion location | The reported classifier metrics use crops from ground-truth masks. End-to-end performance with automatic lesion localization remains unevaluated in the notebook. |
+| Low specificity | At threshold 0.20, 318 of 395 benign test crops were classified as malignant (specificity 0.1949). |
+| Database authorization | The repository does not include the deployed Supabase grants or RLS policy definitions. Database-level enforcement requires verification against the deployment. |
+| Audit guarantees | Frontend audit insert failures can leave gaps. The repository does not establish append-only enforcement for `audit_logs`. |
+| Case deletion | The frontend sets deletion metadata and filters flagged rows in its case list. The admin-only FastAPI delete endpoint deletes the case row. |
 
 ### Future Work
 
