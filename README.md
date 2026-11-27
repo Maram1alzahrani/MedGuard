@@ -877,7 +877,7 @@ If you use this work, please cite:
 @software{medguard_ai_2025,
   title        = {{MedGuard AI}: A Multitask Deep Learning Platform for
                   Mammographic Breast Cancer Screening},
-  author       = {Mohammed, Raseel and Alzahrani, Maram and
+  author       = {Alzahrani, Maram and Mohammed, Raseel and
                   Alshanbari, Arwa and Abdullah, Saja},
   year         = {2025},
   institution  = {SDAIA AI Engineering Bootcamp, Cohort RCP-6, Team 2},
@@ -892,6 +892,6 @@ If you use this work, please cite:
 
 <div align="center">
 
-Made by Team MedGuard AI · SDAIA AI Engineering Bootcamp 2026
+Made by Team MedGuard AI
 
 </div>
