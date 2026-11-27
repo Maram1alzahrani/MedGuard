@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import 'tailwindcss';
+
+@theme {
+  /* ── Fonts ─────────────────────────────────────────── */
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  /* ── Surfaces & Layout ─────────────────────────────── */
+  --color-medical-bg:             #F0F4F8;
+  --color-medical-surface:        #FFFFFF;
+  --color-medical-surface-raised: #F8FAFC;
+  --color-medical-border:         #CBD5E1;
+  --color-medical-border-subtle:  #E2E8F0;
+
+  /* ── Text ──────────────────────────────────────────── */
+  --color-medical-text:           #0F172A;
+  --color-medical-text-secondary: #475569;
+  --color-medical-text-muted:     #94A3B8;
+  --color-medical-text-inverse:   #FFFFFF;
+
+  /* ── Brand ─────────────────────────────────────────── */
+  --color-medical-primary:        #0A4F8A;
+  --color-medical-primary-hover:  #083D6B;
+  --color-medical-primary-light:  #EFF6FF;
+  --color-medical-accent:         #0891B2;
+  --color-medical-accent-light:   #ECFEFF;
+
+  /* ── Semantic ───────────────────────────────────────── */
+  --color-medical-success:        #16A34A;
+  --color-medical-success-bg:     #F0FDF4;
+  --color-medical-warning:        #D97706;
+  --color-medical-warning-bg:     #FFFBEB;
+  --color-medical-error:          #DC2626;
+  --color-medical-error-bg:       #FEF2F2;
+  --color-medical-info:           #2563EB;
+  --color-medical-info-bg:        #EFF6FF;
+
+  /* ── Medical Domain ─────────────────────────────────── */
+  --color-medical-malignant:      #B91C1C;
+  --color-medical-malignant-soft: #FEF2F2;
+  --color-medical-benign:         #15803D;
+  --color-medical-benign-soft:    #F0FDF4;
+  --color-medical-suspicious:     #B45309;
+  --color-medical-suspicious-soft:#FFFBEB;
+  --color-medical-normal:         #15803D;
+  --color-medical-normal-soft:    #F0FDF4;
+
+  /* ── Case Status ────────────────────────────────────── */
+  --color-medical-pending:            #3B82F6;
+  --color-medical-pending-soft:       #EFF6FF;
+  --color-medical-processing:         #7C3AED;
+  --color-medical-processing-soft:    #F5F3FF;
+  --color-medical-ai-complete:        #059669;
+  --color-medical-ai-complete-soft:   #ECFDF5;
+  --color-medical-reviewed:           #0891B2;
+  --color-medical-reviewed-soft:      #ECFEFF;
+  --color-medical-reported:           #0A4F8A;
+  --color-medical-reported-soft:      #EFF6FF;
+  --color-medical-archived:           #64748B;
+  --color-medical-archived-soft:      #F8FAFC;
+
+  /* ── Priority ───────────────────────────────────────── */
+  --color-medical-priority-routine:   #64748B;
+  --color-medical-priority-low:       #2563EB;
+  --color-medical-priority-high:      #D97706;
+  --color-medical-priority-urgent:    #DC2626;
+
+  /* ── Roles ──────────────────────────────────────────── */
+  --color-medical-role-admin:             #7C3AED;
+  --color-medical-role-admin-soft:        #F5F3FF;
+  --color-medical-role-doctor:            #0A4F8A;
+  --color-medical-role-doctor-soft:       #EFF6FF;
+  --color-medical-role-radiologist:       #0891B2;
+  --color-medical-role-radiologist-soft:  #ECFEFF;
+
+  /* ── Spacing / Shape / Shadow ───────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+}
+
+/* ── Dark Theme Overrides ───────────────────────────────── */
+.dark {
+  --color-medical-bg:             #0B1120;
+  --color-medical-surface:        #111827;
+  --color-medical-surface-raised: #1E2736;
+  --color-medical-border:         #1E293B;
+  --color-medical-border-subtle:  #334155;
+
+  --color-medical-text:           #F1F5F9;
+  --color-medical-text-secondary: #94A3B8;
+  --color-medical-text-muted:     #475569;
+
+  --color-medical-primary-light:  #172554;
+  --color-medical-accent-light:   #164E63;
+
+  --color-medical-malignant-soft:     #1f0a0a;
+  --color-medical-benign-soft:        #052e16;
+  --color-medical-suspicious-soft:    #1c1008;
+  --color-medical-normal-soft:        #052e16;
+
+  --color-medical-pending-soft:       #1E3A5F;
+  --color-medical-processing:         #C4B5FD;
+  --color-medical-processing-soft:    #2E1065;
+  --color-medical-ai-complete-soft:   #064E3B;
+  --color-medical-reviewed-soft:      #164E63;
+  --color-medical-reported-soft:      #1E3A5F;
+  --color-medical-archived-soft:      #1E293B;
+
+  --color-medical-role-admin-soft:        #2E1065;
+  --color-medical-role-doctor-soft:       #172554;
+  --color-medical-role-radiologist-soft:  #164E63;
+
+  --color-medical-success-bg:     #052e16;
+  --color-medical-warning-bg:     #1c1008;
+  --color-medical-error-bg:       #1f0a0a;
+  --color-medical-info-bg:        #0f1f3d;
+}
+
+/* ── Base Styles ─────────────────────────────────────────── */
+body {
+  background-color: var(--color-medical-bg);
+  color: var(--color-medical-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: var(--color-medical-primary);
+  color: #FFFFFF;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-medical-border) transparent;
+}
