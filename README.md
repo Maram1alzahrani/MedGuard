@@ -871,22 +871,21 @@ We also thank the open-source projects and organizations whose work we built on:
 
 ## 20. Citation
 
-If you use this work, please cite:
+> Maram Alzahrani, Raseel Mohammed, Arwa Alshanbari, and Saja Abdullah (2026). *MedGuard AI: A Multitask Deep Learning Platform for Mammographic Breast Cancer Screening*. [GitHub repository](https://github.com/Maram1alzahrani/MedGuard).
+
+<details>
+<summary>BibTeX</summary>
 
 ```bibtex
-@software{medguard_ai_2025,
-  title        = {{MedGuard AI}: A Multitask Deep Learning Platform for
-                  Mammographic Breast Cancer Screening},
-  author       = {Maram Alzahrani and Raseel Mohammed and
-                  Arwa Alshanbari and Saja Abdullah},
-  year         = {2025},
-  institution  = {SDAIA AI Engineering Bootcamp, Cohort RCP-6, Team 2},
-  url          = {https://huggingface.co/Raseel5/MedGuard-AI-Weights},
-  note         = {Three-service architecture: React SPA, FastAPI backend,
-                  Dockerized inference microservice. EfficientNetV2-S classifier
-                  + U-Net segmenter + Grad-CAM++ XAI. Trained on CBIS-DDSM.},
+@software{medguard_ai_2026,
+  author = {Maram Alzahrani and Raseel Mohammed and Arwa Alshanbari and Saja Abdullah},
+  title  = {{MedGuard AI}: A Multitask Deep Learning Platform for Mammographic Breast Cancer Screening},
+  year   = {2026},
+  url    = {https://github.com/Maram1alzahrani/MedGuard},
 }
 ```
+
+</details>
 
 ---
 
