@@ -4,9 +4,9 @@
 
 ### AI-Powered Mammography Screening & Clinical Decision Support Platform
 
-**SDAIA AI Engineering Bootcamp — Graduation Project**
+**Saudi Digital Academy (SDA) × WeCloudData — AI Engineering Bootcamp Graduation Project**
 
-![Bootcamp](https://img.shields.io/badge/SDAIA-AI%20Engineering%20Bootcamp-1a7f5a?style=for-the-badge)
+![Bootcamp](https://img.shields.io/badge/SDA-AI%20Engineering%20Bootcamp-1a7f5a?style=for-the-badge)
 ![Status](https://img.shields.io/badge/Status-Completed-brightgreen?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-Academic-blue?style=for-the-badge)
 
@@ -837,7 +837,7 @@ Required attribution:
 
 ## 18. Acknowledgements
 
-We sincerely thank the **Saudi Data & AI Authority (SDAIA)** for organizing and supporting the AI Engineering Bootcamp, which made this project possible.
+We sincerely thank the **Saudi Digital Academy (SDA)** for organizing and supporting the AI Engineering Bootcamp, which made this project possible.
 
 We are especially grateful to our instructors and mentors at **WeCloudData** for their guidance, technical mentorship, and feedback throughout the project:
 
