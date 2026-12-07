@@ -79,8 +79,8 @@ For a first run on Windows, once Supabase and the `.env` files are set up ([§8]
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/Maram1alzahrani/MedGuard-AI.git
-cd MedGuard-AI
+git clone https://github.com/Maram1alzahrani/MedGuard.git
+cd MedGuard
 
 # 2. Download the model weights (not stored in Git)
 mkdir -p inference/weights
@@ -456,8 +456,8 @@ Dataset images are **not included** in this repository (see [§17](#17-license--
 ### Step 1 — Clone and download the weights
 
 ```bash
-git clone https://github.com/Maram1alzahrani/MedGuard-AI.git
-cd MedGuard-AI
+git clone https://github.com/Maram1alzahrani/MedGuard.git
+cd MedGuard
 
 mkdir -p inference/weights
 curl -L "https://huggingface.co/Raseel5/MedGuard-AI-Weights/resolve/main/MedGuard_multitask_bundle_v1.pth?download=true" \
